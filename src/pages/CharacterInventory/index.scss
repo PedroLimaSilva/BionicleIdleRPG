@@ -16,6 +16,13 @@
   width: calc(100% + 2rem + 180px);
 }
 
+@media (max-width: 820px) {
+  .landscape .character-inventory-tabs {
+    margin-right: -2rem;
+    width: calc(100% + 4rem);
+  }
+}
+
 .character-card {
   border: 2px solid var(--color-border-muted);
   border-radius: var(--border-radius-md);

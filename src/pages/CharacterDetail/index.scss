@@ -12,12 +12,11 @@
    */
   --character-stage-ratio: 14 / 22;
   /*
-   * Portrait stage fills the column until it would run under the bottom
-   * chrome: the nav's side inset under the pill, the nav (64px), and the
-   * currency bar on top of the nav (11rem, including the name, the tab
-   * row, and a small gap). Width follows 14×22.
+   * Portrait stage fills the column until the name, tabs, level, XP, and
+   * element tag still sit above the currency bar and the bottom nav.
+   * Width follows 14×22.
    */
-  --character-stage-max-h: calc(100dvh - var(--nav-inline-inset, 0px) - 64px - 11rem);
+  --character-stage-max-h: calc(100dvh - var(--nav-inline-inset, 0px) - 64px - 20.5rem);
   --character-sheet-pad: 0.75rem;
   /* Match the centered nav pill. 0.75rem is tighter than that inset on a phone. */
   --character-sheet-pad-inline: max(var(--character-sheet-pad), var(--nav-inline-inset, 0px));
@@ -81,15 +80,16 @@
 }
 
 @mixin character-detail-landscape-layout {
-  grid-template-columns: auto minmax(16rem, 1fr);
+  /* Stage keeps its width until the dossier would drop below the tab row. */
+  grid-template-columns: minmax(0, max-content) minmax(23rem, 1fr);
   grid-template-areas: 'stage dossier';
   justify-items: stretch;
   align-items: start;
   column-gap: 1rem;
   row-gap: 0;
-  /* Side nav only — no extra band under the sheet. */
+  /* Side nav only — no extra band under the sheet. The side inset is on .main-content. */
   padding: var(--character-sheet-pad);
-  padding-right: calc(var(--landscape-trailing-chrome) + env(safe-area-inset-right, 0px));
+  padding-right: var(--landscape-trailing-chrome);
 }
 
 .landscape .page-container.character-detail,
@@ -104,10 +104,12 @@
 }
 
 @mixin character-stage-landscape {
+  /* No percentage width: the column is sized from the stage, so 100% collapses it. */
   width: min(46vw, calc((100dvh - 1.5rem) * 14 / 22));
-  height: calc(100dvh - 1.5rem);
-  max-height: none;
-  aspect-ratio: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 1.5rem);
+  aspect-ratio: var(--character-stage-ratio);
   margin: 0;
   position: sticky;
   top: var(--character-sheet-pad);
@@ -121,6 +123,36 @@
 @media (orientation: landscape) {
   .character-stage {
     @include character-stage-landscape;
+  }
+}
+
+/*
+ * Narrow landscape keeps the bottom nav, so the sheet can stay side by side
+ * without a trailing rail. The stage stops above that nav.
+ */
+@media (max-width: 820px) {
+  .main-content.landscape .page-container.character-detail {
+    --landscape-trailing-chrome: var(--character-sheet-pad);
+    padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .main-content.landscape .character-stage {
+    width: calc((100dvh - 11.5rem) * 14 / 22);
+    max-width: 100%;
+    max-height: calc(100dvh - 11.5rem);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 820px) {
+  .page-container.character-detail {
+    --landscape-trailing-chrome: var(--character-sheet-pad);
+    padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .character-stage {
+    width: calc((100dvh - 11.5rem) * 14 / 22);
+    max-width: 100%;
+    max-height: calc(100dvh - 11.5rem);
   }
 }
 

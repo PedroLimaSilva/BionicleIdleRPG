@@ -1,14 +1,17 @@
 :root {
   /* Centered portrait pill. Character sheets use the same side inset so
      their edges line up with the bar instead of running past it. */
-  --nav-bar-width: min(600px, 90vw);
-  --nav-inline-inset: max(0px, calc((100vw - var(--nav-bar-width)) / 2));
+  --nav-safe-left: env(safe-area-inset-left, 0px);
+  --nav-safe-right: env(safe-area-inset-right, 0px);
+  --nav-safe-width: calc(100vw - var(--nav-safe-left) - var(--nav-safe-right));
+  --nav-bar-width: min(600px, calc(var(--nav-safe-width) * 0.9));
+  --nav-inline-inset: max(0px, calc((var(--nav-safe-width) - var(--nav-bar-width)) / 2));
 }
 
 @mixin nav-container-landscape {
   bottom: 50%;
   left: unset;
-  right: calc(1.5rem + env(safe-area-inset-right, 0px));
+  right: calc(1.5rem + var(--nav-safe-right));
   transform: translateY(50%);
 
   .nav-bar {
@@ -46,9 +49,8 @@
   position: fixed;
   /* Same gap under the pill as on each side. */
   bottom: var(--nav-inline-inset);
-  /* Center on the layout viewport. Shifting by the Duo's right inset
-     parks the bar left of the character on the outer portrait screen. */
-  left: 50%;
+  /* Center in the safe area. The Duo status column can sit on either side. */
+  left: calc(var(--nav-safe-left) + (var(--nav-safe-width) / 2));
   transform: translateX(-50%);
   z-index: 500;
   transition: transform var(--transition-slow);
@@ -68,6 +70,38 @@
 @media (orientation: landscape) {
   .nav-container {
     @include nav-container-landscape;
+  }
+}
+
+/* Outer-screen landscape is too narrow for a side rail beside the sheet. */
+@mixin nav-container-narrow-landscape {
+  bottom: var(--nav-inline-inset);
+  left: calc(var(--nav-safe-left) + (var(--nav-safe-width) / 2));
+  right: auto;
+  transform: translateX(-50%);
+
+  .nav-bar {
+    width: var(--nav-bar-width);
+    max-width: 600px;
+    flex-direction: row;
+    padding: 0 24px;
+    height: 64px;
+    min-height: 0;
+  }
+
+  .nav-item label {
+    display: block;
+  }
+
+  &.hidden {
+    transform: translateX(-50%) translateY(calc(64px + var(--nav-inline-inset)));
+  }
+}
+
+@media (orientation: landscape) and (max-width: 820px) {
+  .nav-container,
+  .nav-container.landscape {
+    @include nav-container-narrow-landscape;
   }
 }
 

@@ -7,6 +7,10 @@
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
+  /* iPhone Duo parks the status column on a side. Keep pages out of it. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 
   #canvas-mount {
     position: absolute;
@@ -77,7 +81,7 @@
   &.landscape {
     .page-container {
       padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
-      padding-right: calc(180px + env(safe-area-inset-right, 0px)); //space for .nav-bar
+      padding-right: 180px; //space for .nav-bar; the side inset is on .main-content
     }
   }
 }
@@ -85,7 +89,16 @@
 @media (orientation: landscape) {
   .main-content .page-container {
     padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
-    padding-right: calc(180px + env(safe-area-inset-right, 0px)); //space for .nav-bar
+    padding-right: 180px; //space for .nav-bar; the side inset is on .main-content
+  }
+}
+
+/* Narrow landscape uses the bottom nav, so pages keep the portrait clearance. */
+@media (orientation: landscape) and (max-width: 820px) {
+  .main-content .page-container,
+  .main-content.landscape .page-container {
+    padding-right: 2rem;
+    padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px));
   }
 }
 
