@@ -12,10 +12,8 @@
    */
   --character-stage-ratio: 14 / 22;
   /*
-   * Portrait stage height stops before the name, tabs, level, XP, and
-   * element tag would slide under the currency bar and the bottom nav.
-   * In portrait the scene fills the padded column, including under the status bar.
-   * The figure stays framed to this height.
+   * Fallback stage budget for the 14×22 card. Portrait overrides the height
+   * so the name and tabs stay above the currency bar.
    */
   --character-stage-max-h: calc(100dvh - var(--nav-inline-inset, 0px) - 64px - 20.5rem);
   --character-sheet-pad: 0.75rem;
@@ -158,25 +156,52 @@
 }
 
 /*
- * Portrait scene uses the full padded column, wider than the old 14×22 card,
- * and still runs up under the status bar. Side padding matches the nav pill
- * so the stage, name, and tabs share one inset. Height stays the reserved
- * stage budget so the stats stay above the currency bar.
+ * Portrait scene uses the full padded column, wider than the old 14×22 card.
+ * Top padding matches the side inset so the frame sits clear of the screen
+ * edge. Height leaves the name and tabs above the currency bar; level, XP,
+ * and the element tag scroll underneath.
  */
 @media (orientation: portrait) {
   .page-container.character-detail {
-    padding-top: 0;
+    padding-top: var(--character-sheet-pad-inline);
+    --character-name-reserve: calc(clamp(1.35rem, 2.2vw + 0.7rem, 2.15rem) * 1.1);
+    --character-stage-portrait-h: calc(
+      100dvh - env(safe-area-inset-top, 0px) - var(--character-sheet-pad-inline) -
+        0.75rem - var(--character-name-reserve) - 0.35rem - 3rem - 0.4rem - 58px -
+        64px - var(--nav-inline-inset, 0px)
+    );
   }
 
   .character-stage {
     width: 100%;
     max-width: none;
-    height: var(--character-stage-max-h);
+    height: var(--character-stage-portrait-h);
     max-height: none;
     aspect-ratio: auto;
-    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
-    border-top: 0;
-    border-radius: 0 0 var(--border-radius-xl) var(--border-radius-xl);
+    margin-top: 0;
+    border-top: 2px solid var(--theme-element-primary);
+    border-radius: var(--border-radius-xl);
+  }
+
+  /* The currency pill does not cover the sheet. Hide the stats that sit
+     beside it so the first screen stops at the name and tabs. */
+  .page-container.character-detail::after {
+    content: '';
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(58px + 64px + var(--nav-inline-inset, 0px));
+    background: linear-gradient(
+      135deg,
+      var(--color-surface-low) 0%,
+      var(--color-surface-mid) 50%,
+      var(--color-surface-low) 100%
+    );
+    background-attachment: fixed;
+    background-size: 100vw 100dvh;
+    pointer-events: none;
+    z-index: 400;
   }
 }
 
