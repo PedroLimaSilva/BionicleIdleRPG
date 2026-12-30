@@ -12,9 +12,10 @@
    */
   --character-stage-ratio: 14 / 22;
   /*
-   * Portrait stage fills the column until the name, tabs, level, XP, and
-   * element tag still sit above the currency bar and the bottom nav.
-   * Width follows 14×22.
+   * Portrait stage height stops before the name, tabs, level, XP, and
+   * element tag would slide under the currency bar and the bottom nav.
+   * In portrait the scene is full screen width, including under the status bar.
+   * The figure stays framed to this height.
    */
   --character-stage-max-h: calc(100dvh - var(--nav-inline-inset, 0px) - 64px - 20.5rem);
   --character-sheet-pad: 0.75rem;
@@ -153,6 +154,39 @@
     width: calc((100dvh - 11.5rem) * 14 / 22);
     max-width: 100%;
     max-height: calc(100dvh - 11.5rem);
+  }
+}
+
+/*
+ * Portrait scene runs edge to edge, including under the status bar.
+ * Height stays the reserved stage budget so the name, tabs, and stats
+ * do not slide under the currency bar when that bar overlays the scene.
+ * The dossier stays inset so its text clears the side status column.
+ */
+@media (orientation: portrait) {
+  .page-container.character-detail {
+    padding-top: 0;
+    padding-inline: 0;
+  }
+
+  .character-stage {
+    width: calc(100% + env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+    max-width: none;
+    height: var(--character-stage-max-h);
+    max-height: none;
+    aspect-ratio: auto;
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    margin-right: calc(-1 * env(safe-area-inset-right, 0px));
+    margin-left: calc(-1 * env(safe-area-inset-left, 0px));
+    border-top: 0;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .character-dossier {
+    box-sizing: border-box;
+    padding-inline: var(--character-sheet-pad-inline);
   }
 }
 
