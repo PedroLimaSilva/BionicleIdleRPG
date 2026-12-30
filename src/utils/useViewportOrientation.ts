@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { isPortraitViewport } from './viewportOrientation';
 
 /**
- * Portrait vs landscape for chrome that still needs a JS class (nav, currency).
+ * Portrait chrome vs landscape side rail. Narrow landscape counts as portrait
+ * so the bottom nav stays and the sheet keeps its width.
  * Prefers `orientation` media queries and also listens for visualViewport /
  * pageshow so foldable unfold/fold updates apply even when `orientationchange`
  * does not fire.
