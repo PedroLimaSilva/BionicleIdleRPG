@@ -228,6 +228,40 @@
   }
 }
 
+/* Stacked sheet is inset to the nav pill and the Duo side column.
+   Let the tab row use that strip so overflow stays visible and scrollable. */
+@media (orientation: portrait) {
+  .character-detail-tabs {
+    width: calc(
+      100% + (2 * var(--character-sheet-pad-inline)) + var(--safe-area-inset-left) +
+        var(--safe-area-inset-right)
+    );
+    margin-left: calc(-1 * (var(--character-sheet-pad-inline) + var(--safe-area-inset-left)));
+    margin-right: calc(-1 * (var(--character-sheet-pad-inline) + var(--safe-area-inset-right)));
+
+    .tabs-container {
+      padding-left: calc(var(--character-sheet-pad-inline) + var(--safe-area-inset-left));
+      padding-right: calc(var(--character-sheet-pad-inline) + var(--safe-area-inset-right));
+      scroll-padding-left: calc(var(--character-sheet-pad-inline) + var(--safe-area-inset-left));
+      scroll-padding-right: calc(var(--character-sheet-pad-inline) + var(--safe-area-inset-right));
+    }
+  }
+}
+
+/* Narrow landscape keeps the bottom nav and a side-by-side sheet.
+   The tab row sits in the dossier, so only the trailing edge reaches the screen. */
+@media (orientation: landscape) and (max-width: 820px) {
+  .character-detail-tabs {
+    width: calc(100% + 2rem + var(--safe-area-inset-right));
+    margin-right: calc(-2rem - var(--safe-area-inset-right));
+
+    .tabs-container {
+      padding-right: calc(2rem + var(--safe-area-inset-right));
+      scroll-padding-right: calc(2rem + var(--safe-area-inset-right));
+    }
+  }
+}
+
 /* Portrait sheet matches the nav pill, so the row is narrower than the
    landscape sheet. Keep the three labels on one line there only. */
 .main-content.portrait .character-detail-tabs {
