@@ -1,5 +1,9 @@
 :root {
   --character-detail-model-h: 480px;
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
 }
 
 .main-content {
@@ -7,10 +11,11 @@
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  /* iPhone Duo parks the status column on a side. Keep pages out of it. */
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
+  /* iPhone Duo parks the status column on a side. Keep page chrome out of it.
+     Horizontal scroll rows opt back into that column so overflow stays visible. */
+  padding-top: var(--safe-area-inset-top);
+  padding-left: var(--safe-area-inset-left);
+  padding-right: var(--safe-area-inset-right);
 
   #canvas-mount {
     position: absolute;
