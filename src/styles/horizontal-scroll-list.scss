@@ -7,13 +7,16 @@
   align-items: stretch;
   gap: 1rem;
   margin-left: calc(-1 * var(--chrome-leading-pad));
-  width: calc(100% + var(--chrome-leading-pad));
+  margin-right: calc(-1 * var(--chrome-trailing-pad));
+  width: calc(100% + var(--chrome-leading-pad) + var(--chrome-trailing-pad));
   padding: 1rem;
   padding-left: calc(1rem + var(--chrome-leading-pad));
+  padding-right: calc(1rem + var(--chrome-trailing-pad));
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-padding-left: calc(1rem + var(--chrome-leading-pad));
+  scroll-padding-right: calc(1rem + var(--chrome-trailing-pad));
 
   .card {
     width: auto;

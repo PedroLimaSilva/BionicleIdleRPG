@@ -37,14 +37,16 @@
 
 .character-dex-tabs {
   position: relative;
-  /* Bleed into a leading status column. The trailing edge stops before the rail. */
   margin-left: calc(-2rem - var(--chrome-leading-pad));
-  width: calc(100% + 2rem + var(--chrome-leading-pad));
+  margin-right: calc(-2rem - var(--chrome-trailing-pad));
+  width: calc(100% + 4rem + var(--chrome-leading-pad) + var(--chrome-trailing-pad));
 
   .tabs-container {
     margin-top: 0;
     padding-left: calc(var(--tabs-inline-padding) + var(--chrome-leading-pad));
+    padding-right: calc(var(--tabs-inline-padding) + var(--chrome-trailing-pad));
     scroll-padding-left: calc(var(--tabs-inline-padding) + var(--chrome-leading-pad));
+    scroll-padding-right: calc(var(--tabs-inline-padding) + var(--chrome-trailing-pad));
   }
 }
 
