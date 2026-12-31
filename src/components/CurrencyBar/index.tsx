@@ -6,7 +6,7 @@ import { isTestMode } from '../../utils/testMode';
 import './index.scss';
 import { useMemo } from 'react';
 
-export const CurrencyBar = ({ isPortrait }: { isPortrait: boolean }) => {
+export const CurrencyBar = () => {
   const { protodermis, protodermisCap } = useGame();
   const shouldReduceMotion = (useReducedMotion() ?? false) || isTestMode();
 
@@ -28,16 +28,12 @@ export const CurrencyBar = ({ isPortrait }: { isPortrait: boolean }) => {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={transition}
-      className={`currency-bar currency-bar--protodermis ${isPortrait ? 'portrait' : 'landscape'}`}
+      className="currency-bar currency-bar--protodermis"
     >
       <div className="currency-progress">
         <div
           className="currency-fill"
-          style={
-            isPortrait
-              ? { width: `${(protodermis / protodermisCap) * 100}%` }
-              : { height: `${(protodermis / protodermisCap) * 100}%` }
-          }
+          style={{ width: `${(protodermis / protodermisCap) * 100}%` }}
         ></div>
         <div className="currency-label">
           {protodermis}/{protodermisCap}

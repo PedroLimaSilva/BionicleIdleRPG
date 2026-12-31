@@ -1,3 +1,12 @@
+/* Same pad seam as recruitment: the page fill must cover the nav column. */
+.app-container:has(.quest-tree) {
+  background: var(--color-surface-low);
+
+  .currency-bar {
+    background: var(--color-surface-low);
+  }
+}
+
 .quest-tree {
   width: 100%;
   overflow: hidden;

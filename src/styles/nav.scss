@@ -1,125 +1,43 @@
 :root {
-  /* Centered portrait pill. Character sheets use the same side inset so
-     their edges line up with the bar instead of running past it. */
-  --nav-safe-left: env(safe-area-inset-left, 0px);
-  --nav-safe-right: env(safe-area-inset-right, 0px);
-  --nav-safe-width: calc(100vw - var(--nav-safe-left) - var(--nav-safe-right));
-  --nav-bar-width: min(600px, calc(var(--nav-safe-width) * 0.9));
-  --nav-inline-inset: max(0px, calc((var(--nav-safe-width) - var(--nav-bar-width)) / 2));
-}
-
-@mixin nav-container-landscape {
-  bottom: 50%;
-  left: unset;
-  right: calc(1.5rem + var(--nav-safe-right));
-  transform: translateY(50%);
-
-  .nav-bar {
-    width: fit-content;
-    flex-direction: column;
-    padding: 0.5rem 0.5rem;
-    height: fit-content;
-    min-height: 320px;
-  }
-
-  .nav-item {
-    &:hover,
-    &:focus {
-      transform: translateY(0);
-      svg {
-        transform: scale(1.1);
-      }
-    }
-    &.active {
-      svg {
-        transform: scale(1.05);
-      }
-    }
-    label {
-      display: none;
-    }
-  }
-
-  &.hidden {
-    transform: translateY(50%) translateX(calc(64px + 24px));
-  }
+  --chrome-rail-gap: 0.75rem;
+  --chrome-rail-width: 3.5rem;
+  --chrome-top-strip-height: 3.25rem;
 }
 
 .nav-container {
   position: fixed;
-  /* Same gap under the pill as on each side. */
-  bottom: var(--nav-inline-inset);
-  /* Center in the safe area. The Duo status column can sit on either side. */
-  left: calc(var(--nav-safe-left) + (var(--nav-safe-width) / 2));
-  transform: translateX(-50%);
+  top: 50%;
+  right: calc((var(--chrome-trailing-pad) - var(--chrome-rail-width)) / 2);
+  transform: translateY(-50%);
   z-index: 500;
   transition: transform var(--transition-slow);
 
   &.hidden {
-    transform: translateX(-50%) translateY(calc(64px + var(--nav-inline-inset)));
+    transform: translateY(-50%)
+      translateX(calc(var(--chrome-rail-width) + var(--chrome-rail-gap) + 1.5rem));
     opacity: 0;
     pointer-events: none;
     touch-action: none;
-  }
-
-  &.landscape {
-    @include nav-container-landscape;
-  }
-}
-
-@media (orientation: landscape) {
-  .nav-container {
-    @include nav-container-landscape;
-  }
-}
-
-/* Outer-screen landscape is too narrow for a side rail beside the sheet. */
-@mixin nav-container-narrow-landscape {
-  bottom: var(--nav-inline-inset);
-  left: calc(var(--nav-safe-left) + (var(--nav-safe-width) / 2));
-  right: auto;
-  transform: translateX(-50%);
-
-  .nav-bar {
-    width: var(--nav-bar-width);
-    max-width: 600px;
-    flex-direction: row;
-    padding: 0 24px;
-    height: 64px;
-    min-height: 0;
-  }
-
-  .nav-item label {
-    display: block;
-  }
-
-  &.hidden {
-    transform: translateX(-50%) translateY(calc(64px + var(--nav-inline-inset)));
-  }
-}
-
-@media (orientation: landscape) and (max-width: 820px) {
-  .nav-container,
-  .nav-container.landscape {
-    @include nav-container-narrow-landscape;
   }
 }
 
 .nav-bar {
   background: linear-gradient(135deg, rgba(26, 26, 35, 0.95) 0%, rgba(20, 20, 28, 0.9) 100%);
   backdrop-filter: blur(16px) saturate(180%);
-  height: 64px;
+  width: var(--chrome-rail-width);
+  height: fit-content;
   border-radius: 64px;
   border: 1px solid var(--color-border-subtle);
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.4),
     0 0 1px rgba(255, 255, 255, 0.1) inset,
     0 0 20px var(--color-accent-hover);
-  padding: 0 24px;
+  padding: 0.5rem 0;
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  width: var(--nav-bar-width);
-  max-width: 600px;
+  align-items: center;
+  gap: 0.25rem;
 
   .nav-item {
     color: var(--color-text-muted);
@@ -128,7 +46,8 @@
     flex-direction: column;
     align-items: center;
     transition: all var(--transition-base);
-    height: 64px;
+    width: 100%;
+    height: 3rem;
     justify-content: center;
     padding: 0.5rem;
     border-radius: var(--border-radius-md);
@@ -143,16 +62,7 @@
     }
 
     label {
-      opacity: 0;
-      position: absolute;
-      bottom: 0.75em;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      transition: all var(--transition-base);
-      pointer-events: none;
-      touch-action: none;
-      font-size: 0.7rem;
+      display: none;
     }
 
     &::before {
@@ -172,7 +82,6 @@
     &:hover,
     &:focus {
       color: var(--color-accent);
-      transform: translateY(-2px);
 
       svg {
         transform: scale(1.1);
@@ -188,15 +97,9 @@
     &.active {
       color: var(--color-accent);
 
-      label {
-        opacity: 1;
-        color: var(--color-accent);
-        text-shadow: 0 0 8px var(--color-accent-hover);
-      }
-
       svg {
         filter: drop-shadow(0 0 12px var(--color-accent-hover));
-        transform: scale(1.05) translateY(-0.75em);
+        transform: scale(1.05);
       }
 
       &::before {

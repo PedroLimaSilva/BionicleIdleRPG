@@ -37,10 +37,10 @@ describe('isPortraitViewport', () => {
     expect(isPortraitViewport()).toBe(false);
   });
 
-  it('keeps the bottom nav on a narrow landscape', () => {
+  it('treats a narrow landscape as landscape', () => {
     window.matchMedia = mockMatchMedia(true);
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 678 });
-    expect(isPortraitViewport()).toBe(true);
+    expect(isPortraitViewport()).toBe(false);
   });
 
   it('uses orientation media query when available (portrait)', () => {

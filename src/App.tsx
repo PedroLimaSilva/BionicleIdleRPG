@@ -1,5 +1,5 @@
 import { SaveErrorBanner } from './components/SaveErrorBanner/index.tsx';
-import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Outlet, RouterProvider, useLocation } from 'react-router-dom';
 import { LayoutGroup } from 'motion/react';
 
 import { CharacterInventory } from './pages/CharacterInventory/index.tsx';
@@ -41,6 +41,8 @@ const NotFound: React.FC = () => (
 
 function AppShell() {
   const isPortrait = useViewportOrientation();
+  const { pathname } = useLocation();
+  const showTopStrip = pathname !== '/settings';
 
   return (
     <GameProvider>
@@ -48,13 +50,17 @@ function AppShell() {
         <SettingsProvider>
           <SceneCanvasProvider>
             <div className="app-container">
-              <main className={`main-content ${isPortrait ? 'portrait' : 'landscape'}`}>
+              <main
+                className={`main-content ${isPortrait ? 'portrait' : 'landscape'}${
+                  showTopStrip ? '' : ' no-top-strip'
+                }`}
+              >
                 <div id="canvas-mount"></div>
                 <LayoutGroup>
                   <Outlet />
                 </LayoutGroup>
               </main>
-              <NavBar isPortrait={isPortrait} />
+              <NavBar />
             </div>
             <SaveErrorBanner />
             <TelemetryConsentPrompt />

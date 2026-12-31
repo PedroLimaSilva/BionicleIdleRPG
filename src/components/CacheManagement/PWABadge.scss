@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  padding: 1rem 1.25rem calc(1rem + var(--chrome-safe-bottom));
   background: linear-gradient(135deg, rgba(26, 26, 35, 0.98) 0%, rgba(20, 20, 28, 0.96) 100%);
   backdrop-filter: blur(16px) saturate(180%);
   border-top: 1px solid var(--color-border-subtle);

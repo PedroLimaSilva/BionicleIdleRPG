@@ -13,13 +13,13 @@
   --character-stage-ratio: 14 / 22;
   /*
    * Fallback stage budget for the 14×22 card. Portrait overrides the height
-   * so the name and tabs stay above the currency bar.
+   * so the name and tabs stay below the top strip.
    */
-  --character-stage-max-h: calc(100dvh - var(--nav-inline-inset, 0px) - 64px - 20.5rem);
+  --character-stage-max-h: calc(
+    100dvh - var(--chrome-safe-top) - var(--chrome-top-strip-height, 0px) - 20.5rem
+  );
   --character-sheet-pad: 0.75rem;
-  /* Match the centered nav pill. 0.75rem is tighter than that inset on a phone. */
-  --character-sheet-pad-inline: max(var(--character-sheet-pad), var(--nav-inline-inset, 0px));
-  --landscape-trailing-chrome: 13.5rem;
+  --character-sheet-pad-inline: var(--character-sheet-pad);
 }
 
 .page-container.character-detail {
@@ -33,7 +33,7 @@
   row-gap: 0.75rem;
   padding: var(--character-sheet-pad);
   padding-inline: var(--character-sheet-pad-inline);
-  padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--character-sheet-pad) + var(--chrome-safe-bottom));
   box-sizing: border-box;
 }
 
@@ -86,9 +86,7 @@
   align-items: start;
   column-gap: 1rem;
   row-gap: 0;
-  /* Side nav only — no extra band under the sheet. The side inset is on .main-content. */
   padding: var(--character-sheet-pad);
-  padding-right: var(--landscape-trailing-chrome);
 }
 
 .landscape .page-container.character-detail,
@@ -104,10 +102,10 @@
 
 @mixin character-stage-landscape {
   /* No percentage width: the column is sized from the stage, so 100% collapses it. */
-  width: min(46vw, calc((100dvh - 1.5rem) * 14 / 22));
+  width: min(46vw, calc((100dvh - var(--chrome-top-strip-height, 0px) - 1.5rem) * 14 / 22));
   max-width: 100%;
   height: auto;
-  max-height: calc(100dvh - 1.5rem);
+  max-height: calc(100dvh - var(--chrome-top-strip-height, 0px) - 1.5rem);
   aspect-ratio: var(--character-stage-ratio);
   margin: 0;
   position: sticky;
@@ -125,50 +123,16 @@
   }
 }
 
-/*
- * Narrow landscape keeps the bottom nav, so the sheet can stay side by side
- * without a trailing rail. The stage stops above that nav.
- */
-@media (max-width: 820px) {
-  .main-content.landscape .page-container.character-detail {
-    --landscape-trailing-chrome: var(--character-sheet-pad);
-    padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .main-content.landscape .character-stage {
-    width: calc((100dvh - 11.5rem) * 14 / 22);
-    max-width: 100%;
-    max-height: calc(100dvh - 11.5rem);
-  }
-}
-
-@media (orientation: landscape) and (max-width: 820px) {
-  .page-container.character-detail {
-    --landscape-trailing-chrome: var(--character-sheet-pad);
-    padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .character-stage {
-    width: calc((100dvh - 11.5rem) * 14 / 22);
-    max-width: 100%;
-    max-height: calc(100dvh - 11.5rem);
-  }
-}
-
-/*
- * Portrait scene uses the full padded column, wider than the old 14×22 card.
- * Top padding matches the side inset so the frame sits clear of the screen
- * edge. Height leaves the name and tabs above the currency bar; level, XP,
- * and the element tag scroll underneath.
- */
 @media (orientation: portrait) {
   .page-container.character-detail {
     padding-top: var(--character-sheet-pad-inline);
     --character-name-reserve: calc(clamp(1.35rem, 2.2vw + 0.7rem, 2.15rem) * 1.1);
     --character-stage-portrait-h: calc(
-      100dvh - env(safe-area-inset-top, 0px) - var(--character-sheet-pad-inline) -
-        0.75rem - var(--character-name-reserve) - 0.35rem - 3rem - 0.4rem - 58px -
-        64px - var(--nav-inline-inset, 0px)
+      100dvh - var(--chrome-safe-top) - var(--chrome-top-strip-height, 0px) - var(
+          --character-sheet-pad-inline
+        ) -
+        0.75rem - var(--character-name-reserve) - 0.35rem - 3rem -
+        0.4rem - var(--chrome-safe-bottom)
     );
   }
 
@@ -181,27 +145,6 @@
     margin-top: 0;
     border-top: 2px solid var(--theme-element-primary);
     border-radius: var(--border-radius-xl);
-  }
-
-  /* The currency pill does not cover the sheet. Hide the stats that sit
-     beside it so the first screen stops at the name and tabs. */
-  .page-container.character-detail::after {
-    content: '';
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(58px + 64px + var(--nav-inline-inset, 0px));
-    background: linear-gradient(
-      135deg,
-      var(--color-surface-low) 0%,
-      var(--color-surface-mid) 50%,
-      var(--color-surface-low) 100%
-    );
-    background-attachment: fixed;
-    background-size: 100vw 100dvh;
-    pointer-events: none;
-    z-index: 400;
   }
 }
 
@@ -285,36 +228,32 @@
   }
 }
 
-/* Stacked sheet is inset to the nav pill and the Duo side column.
-   Let the tab row use that strip so overflow stays visible and scrollable. */
+/* Stacked sheet can use its own inset and a leading status column.
+   The trailing edge stops before the rail pad. */
 @media (orientation: portrait) {
   .character-detail-tabs {
-    width: calc(
-      100% + (2 * var(--character-sheet-pad-inline)) + var(--safe-area-inset-left) +
-        var(--safe-area-inset-right)
-    );
-    margin-left: calc(-1 * (var(--character-sheet-pad-inline) + var(--safe-area-inset-left)));
-    margin-right: calc(-1 * (var(--character-sheet-pad-inline) + var(--safe-area-inset-right)));
+    width: calc(100% + (2 * var(--character-sheet-pad-inline)) + var(--chrome-leading-pad));
+    margin-left: calc(-1 * (var(--character-sheet-pad-inline) + var(--chrome-leading-pad)));
+    margin-right: calc(-1 * var(--character-sheet-pad-inline));
 
     .tabs-container {
-      padding-left: calc(var(--character-sheet-pad-inline) + var(--safe-area-inset-left));
-      padding-right: calc(var(--character-sheet-pad-inline) + var(--safe-area-inset-right));
-      scroll-padding-left: calc(var(--character-sheet-pad-inline) + var(--safe-area-inset-left));
-      scroll-padding-right: calc(var(--character-sheet-pad-inline) + var(--safe-area-inset-right));
+      padding-left: calc(var(--character-sheet-pad-inline) + var(--chrome-leading-pad));
+      padding-right: var(--character-sheet-pad-inline);
+      scroll-padding-left: calc(var(--character-sheet-pad-inline) + var(--chrome-leading-pad));
+      scroll-padding-right: var(--character-sheet-pad-inline);
     }
   }
 }
 
-/* Narrow landscape keeps the bottom nav and a side-by-side sheet.
-   The tab row sits in the dossier, so only the trailing edge reaches the screen. */
+/* Narrow landscape keeps the tab row in the dossier, clear of the trailing rail. */
 @media (orientation: landscape) and (max-width: 820px) {
   .character-detail-tabs {
-    width: calc(100% + 2rem + var(--safe-area-inset-right));
-    margin-right: calc(-2rem - var(--safe-area-inset-right));
+    width: calc(100% + var(--character-sheet-pad));
+    margin-right: calc(-1 * var(--character-sheet-pad));
 
     .tabs-container {
-      padding-right: calc(2rem + var(--safe-area-inset-right));
-      scroll-padding-right: calc(2rem + var(--safe-area-inset-right));
+      padding-right: var(--character-sheet-pad);
+      scroll-padding-right: var(--character-sheet-pad);
     }
   }
 }
@@ -400,7 +339,6 @@
 
 @media (orientation: landscape) and (max-height: 500px) {
   .page-container.character-detail {
-    --landscape-trailing-chrome: 11.5rem;
     column-gap: 0.75rem;
   }
 
@@ -414,6 +352,40 @@
 
   .character-dossier .character-progress .level-display .value {
     font-size: 1.35em;
+  }
+}
+
+/*
+ * Outer Duo landscape is only ~678px wide. The trailing rail, and the
+ * status column when it sits on that edge, leave too little room for a
+ * 23rem dossier. Shrink the dossier and keep the stage readable.
+ */
+@media (orientation: landscape) and (max-width: 820px) {
+  .landscape .page-container.character-detail,
+  .main-content.landscape .page-container.character-detail,
+  .page-container.character-detail {
+    grid-template-columns: minmax(9.5rem, 1fr) minmax(16.75rem, 1.2fr);
+    column-gap: 0.6rem;
+  }
+
+  .landscape .character-stage,
+  .character-stage {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .character-detail-tabs {
+    .tabs-container .tabs-inner {
+      gap: 0.25rem;
+      margin: 0;
+    }
+
+    .tabs-container .tab-btn {
+      padding: 0.4rem 0.35rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+    }
   }
 }
 

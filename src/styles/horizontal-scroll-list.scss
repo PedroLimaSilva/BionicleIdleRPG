@@ -6,17 +6,14 @@
   grid-auto-rows: 1fr;
   align-items: stretch;
   gap: 1rem;
-  margin-left: calc(-1 * var(--safe-area-inset-left));
-  margin-right: calc(-1 * var(--safe-area-inset-right));
-  width: calc(100% + var(--safe-area-inset-left) + var(--safe-area-inset-right));
+  margin-left: calc(-1 * var(--chrome-leading-pad));
+  width: calc(100% + var(--chrome-leading-pad));
   padding: 1rem;
-  padding-left: calc(1rem + var(--safe-area-inset-left));
-  padding-right: calc(1rem + var(--safe-area-inset-right));
+  padding-left: calc(1rem + var(--chrome-leading-pad));
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  scroll-padding-left: calc(1rem + var(--safe-area-inset-left));
-  scroll-padding-right: calc(1rem + var(--safe-area-inset-right));
+  scroll-padding-left: calc(1rem + var(--chrome-leading-pad));
 
   .card {
     width: auto;
