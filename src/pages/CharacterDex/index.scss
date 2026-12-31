@@ -37,22 +37,15 @@
 
 .character-dex-tabs {
   position: relative;
+  /* Bleed into a leading status column. The trailing edge stops before the rail. */
   margin-left: calc(-2rem - var(--safe-area-inset-left));
-  margin-right: calc(-2rem - var(--safe-area-inset-right));
-  width: calc(100% + 4rem + var(--safe-area-inset-left) + var(--safe-area-inset-right));
+  width: calc(100% + 2rem + var(--safe-area-inset-left));
 
   .tabs-container {
     margin-top: 0;
     padding-left: calc(var(--tabs-inline-padding) + var(--safe-area-inset-left));
-    padding-right: calc(var(--tabs-inline-padding) + var(--safe-area-inset-right));
     scroll-padding-left: calc(var(--tabs-inline-padding) + var(--safe-area-inset-left));
-    scroll-padding-right: calc(var(--tabs-inline-padding) + var(--safe-area-inset-right));
   }
-}
-
-.landscape .character-dex-tabs {
-  margin-right: calc(-180px - var(--safe-area-inset-right));
-  width: calc(100% + 2rem + 180px + var(--safe-area-inset-left) + var(--safe-area-inset-right));
 }
 
 .character-dex-count {

@@ -13,13 +13,14 @@
   --character-stage-ratio: 14 / 22;
   /*
    * Fallback stage budget for the 14×22 card. Portrait overrides the height
-   * so the name and tabs stay above the currency bar.
+   * so the name and tabs stay below the top strip.
    */
-  --character-stage-max-h: calc(100dvh - var(--nav-inline-inset, 0px) - 64px - 20.5rem);
+  --character-stage-max-h: calc(
+    100dvh - env(safe-area-inset-top, 0px) - var(--chrome-top-strip-height, 0px) - 20.5rem
+  );
   --character-sheet-pad: 0.75rem;
-  /* Match the centered nav pill. 0.75rem is tighter than that inset on a phone. */
-  --character-sheet-pad-inline: max(var(--character-sheet-pad), var(--nav-inline-inset, 0px));
-  --landscape-trailing-chrome: 13.5rem;
+  --character-sheet-pad-inline: var(--character-sheet-pad);
+  --landscape-trailing-chrome: var(--chrome-rail-column);
 }
 
 .page-container.character-detail {
@@ -33,7 +34,8 @@
   row-gap: 0.75rem;
   padding: var(--character-sheet-pad);
   padding-inline: var(--character-sheet-pad-inline);
-  padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
+  padding-right: var(--chrome-rail-column);
+  padding-bottom: calc(var(--character-sheet-pad) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
@@ -86,7 +88,6 @@
   align-items: start;
   column-gap: 1rem;
   row-gap: 0;
-  /* Side nav only — no extra band under the sheet. The side inset is on .main-content. */
   padding: var(--character-sheet-pad);
   padding-right: var(--landscape-trailing-chrome);
 }
@@ -104,10 +105,10 @@
 
 @mixin character-stage-landscape {
   /* No percentage width: the column is sized from the stage, so 100% collapses it. */
-  width: min(46vw, calc((100dvh - 1.5rem) * 14 / 22));
+  width: min(46vw, calc((100dvh - var(--chrome-top-strip-height, 0px) - 1.5rem) * 14 / 22));
   max-width: 100%;
   height: auto;
-  max-height: calc(100dvh - 1.5rem);
+  max-height: calc(100dvh - var(--chrome-top-strip-height, 0px) - 1.5rem);
   aspect-ratio: var(--character-stage-ratio);
   margin: 0;
   position: sticky;
@@ -125,50 +126,16 @@
   }
 }
 
-/*
- * Narrow landscape keeps the bottom nav, so the sheet can stay side by side
- * without a trailing rail. The stage stops above that nav.
- */
-@media (max-width: 820px) {
-  .main-content.landscape .page-container.character-detail {
-    --landscape-trailing-chrome: var(--character-sheet-pad);
-    padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .main-content.landscape .character-stage {
-    width: calc((100dvh - 11.5rem) * 14 / 22);
-    max-width: 100%;
-    max-height: calc(100dvh - 11.5rem);
-  }
-}
-
-@media (orientation: landscape) and (max-width: 820px) {
-  .page-container.character-detail {
-    --landscape-trailing-chrome: var(--character-sheet-pad);
-    padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .character-stage {
-    width: calc((100dvh - 11.5rem) * 14 / 22);
-    max-width: 100%;
-    max-height: calc(100dvh - 11.5rem);
-  }
-}
-
-/*
- * Portrait scene uses the full padded column, wider than the old 14×22 card.
- * Top padding matches the side inset so the frame sits clear of the screen
- * edge. Height leaves the name and tabs above the currency bar; level, XP,
- * and the element tag scroll underneath.
- */
 @media (orientation: portrait) {
   .page-container.character-detail {
     padding-top: var(--character-sheet-pad-inline);
     --character-name-reserve: calc(clamp(1.35rem, 2.2vw + 0.7rem, 2.15rem) * 1.1);
     --character-stage-portrait-h: calc(
-      100dvh - env(safe-area-inset-top, 0px) - var(--character-sheet-pad-inline) -
-        0.75rem - var(--character-name-reserve) - 0.35rem - 3rem - 0.4rem - 58px -
-        64px - var(--nav-inline-inset, 0px)
+      100dvh - env(safe-area-inset-top, 0px) - var(--chrome-top-strip-height, 0px) - var(
+          --character-sheet-pad-inline
+        ) -
+        0.75rem - var(--character-name-reserve) - 0.35rem - 3rem -
+        0.4rem - env(safe-area-inset-bottom, 0px)
     );
   }
 
@@ -181,27 +148,6 @@
     margin-top: 0;
     border-top: 2px solid var(--theme-element-primary);
     border-radius: var(--border-radius-xl);
-  }
-
-  /* The currency pill does not cover the sheet. Hide the stats that sit
-     beside it so the first screen stops at the name and tabs. */
-  .page-container.character-detail::after {
-    content: '';
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(58px + 64px + var(--nav-inline-inset, 0px));
-    background: linear-gradient(
-      135deg,
-      var(--color-surface-low) 0%,
-      var(--color-surface-mid) 50%,
-      var(--color-surface-low) 100%
-    );
-    background-attachment: fixed;
-    background-size: 100vw 100dvh;
-    pointer-events: none;
-    z-index: 400;
   }
 }
 
@@ -366,7 +312,6 @@
 
 @media (orientation: landscape) and (max-height: 500px) {
   .page-container.character-detail {
-    --landscape-trailing-chrome: 11.5rem;
     column-gap: 0.75rem;
   }
 
