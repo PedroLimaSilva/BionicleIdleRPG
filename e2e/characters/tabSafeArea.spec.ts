@@ -31,21 +31,28 @@ async function readChrome(page: import('@playwright/test').Page) {
     const main = document.querySelector('.main-content');
     const tabs = document.querySelector('.tabs-container');
     const rail = document.querySelector('.nav-bar');
+    const rahkshi = [...document.querySelectorAll('.tab-btn')].find(
+      (button) => button.textContent === 'rahkshi'
+    );
     const other = [...document.querySelectorAll('.tab-btn')].find(
       (button) => button.textContent === 'other'
     );
-    if (!main || !tabs || !rail || !other) {
+    if (!main || !tabs || !rail || !rahkshi || !other) {
       throw new Error('chrome, tab row, or rail missing');
     }
     const mainStyle = getComputedStyle(main);
     const tabRect = tabs.getBoundingClientRect();
     const railRect = rail.getBoundingClientRect();
+    const rahkshiRect = rahkshi.getBoundingClientRect();
     const otherRect = other.getBoundingClientRect();
     return {
       canScroll: tabs.scrollWidth > tabs.clientWidth + 1,
       leadingPad: Number.parseFloat(mainStyle.paddingLeft),
       otherLeft: otherRect.left,
+      otherRight: otherRect.right,
       overflowX: getComputedStyle(tabs).overflowX,
+      rahkshiLeft: rahkshiRect.left,
+      rahkshiRight: rahkshiRect.right,
       railLeft: railRect.left,
       railRight: railRect.right,
       tabsLeft: tabRect.left,
@@ -67,7 +74,18 @@ test.describe('Character tab row beside the trailing rail', () => {
     expect(chrome.trailingPad).toBeLessThan(SIDE_INSET_PX);
     expect(chrome.railLeft).toBeGreaterThanOrEqual(chrome.viewportWidth - chrome.trailingPad - 1);
     expect(chrome.railRight).toBeLessThanOrEqual(chrome.viewportWidth - 1);
-    expect(chrome.tabsRight).toBeLessThanOrEqual(chrome.railLeft + 1);
+    expect(chrome.tabsRight).toBeGreaterThan(chrome.viewportWidth - chrome.trailingPad + 1);
+    expect(chrome.tabsRight).toBeLessThanOrEqual(chrome.viewportWidth + 1);
+    expect(chrome.rahkshiLeft).toBeLessThan(chrome.viewportWidth);
+
+    await page.locator('.tabs-container').evaluate((tabs) => {
+      tabs.scrollLeft = tabs.scrollWidth;
+    });
+    await page.waitForTimeout(400);
+
+    const after = await readChrome(page);
+    expect(after.rahkshiLeft).toBeGreaterThanOrEqual(0);
+    expect(after.rahkshiRight).toBeLessThanOrEqual(after.viewportWidth + 1);
   });
 
   test('parks the rail in the trailing pad when a full cover window reports the status column', async ({
@@ -84,7 +102,9 @@ test.describe('Character tab row beside the trailing rail', () => {
     expect(before.canScroll).toBe(true);
     expect(before.trailingPad).toBeGreaterThanOrEqual(SIDE_INSET_PX);
     expect(before.railLeft).toBeGreaterThanOrEqual(before.viewportWidth - before.trailingPad - 1);
-    expect(before.tabsRight).toBeLessThanOrEqual(before.railLeft + 1);
+    expect(before.tabsRight).toBeGreaterThan(before.viewportWidth - before.trailingPad + 1);
+    expect(before.tabsRight).toBeLessThanOrEqual(before.viewportWidth + 1);
+    expect(before.rahkshiRight).toBeLessThanOrEqual(before.tabsRight + 1);
     expect(before.otherLeft).toBeLessThan(before.viewportWidth);
 
     await page.locator('.tabs-container').evaluate((tabs) => {
@@ -106,11 +126,12 @@ test.describe('Character tab row beside the trailing rail', () => {
         otherLeft: otherRect.left,
         otherRight: otherRect.right,
         railLeft: railRect.left,
+        viewportWidth: window.innerWidth,
       };
     });
 
     expect(after.otherLeft).toBeGreaterThanOrEqual(0);
-    expect(after.otherRight).toBeLessThanOrEqual(after.railLeft + 1);
+    expect(after.otherRight).toBeLessThanOrEqual(after.viewportWidth + 1);
   });
 
   test('fills a missing trailing inset on a full cover window', async ({ page }) => {
@@ -119,7 +140,11 @@ test.describe('Character tab row beside the trailing rail', () => {
     const chrome = await readChrome(page);
     expect(chrome.trailingPad).toBeGreaterThanOrEqual(SIDE_INSET_PX);
     expect(chrome.railLeft).toBeGreaterThanOrEqual(chrome.viewportWidth - SIDE_INSET_PX - 1);
-    expect(chrome.tabsRight).toBeLessThanOrEqual(chrome.railLeft + 1);
+    expect(chrome.tabsRight).toBeGreaterThan(chrome.viewportWidth - SIDE_INSET_PX + 1);
+    expect(chrome.tabsRight).toBeLessThanOrEqual(chrome.viewportWidth + 1);
+    expect(chrome.rahkshiLeft).toBeGreaterThanOrEqual(0);
+    expect(chrome.rahkshiRight).toBeLessThanOrEqual(chrome.tabsRight + 1);
+    expect(chrome.rahkshiRight).toBeLessThanOrEqual(chrome.viewportWidth + 1);
   });
 
   test('lets overflowing tabs scroll under a leading status column', async ({ page }) => {
@@ -134,31 +159,20 @@ test.describe('Character tab row beside the trailing rail', () => {
     expect(before.canScroll).toBe(true);
     expect(before.leadingPad).toBeGreaterThanOrEqual(SIDE_INSET_PX);
     expect(before.tabsLeft).toBeLessThan(SIDE_INSET_PX - 1);
-    expect(before.tabsRight).toBeLessThanOrEqual(before.railLeft + 1);
+    expect(before.tabsRight).toBeGreaterThan(before.viewportWidth - before.trailingPad + 1);
+    expect(before.rahkshiLeft).toBeLessThan(before.viewportWidth);
 
     await page.locator('.tabs-container').evaluate((tabs) => {
       tabs.scrollLeft = tabs.scrollWidth;
     });
     await page.waitForTimeout(400);
 
-    const after = await page.evaluate(() => {
-      const rail = document.querySelector('.nav-bar');
-      const other = [...document.querySelectorAll('.tab-btn')].find(
-        (button) => button.textContent === 'other'
-      );
-      if (!rail || !other) {
-        throw new Error('other tab or rail missing');
-      }
-      const otherRect = other.getBoundingClientRect();
-      return {
-        otherLeft: otherRect.left,
-        otherRight: otherRect.right,
-        railLeft: rail.getBoundingClientRect().left,
-      };
-    });
+    const after = await readChrome(page);
 
     expect(after.otherLeft).toBeGreaterThanOrEqual(SIDE_INSET_PX - 1);
-    expect(after.otherRight).toBeLessThanOrEqual(after.railLeft + 1);
+    expect(after.otherRight).toBeLessThanOrEqual(after.viewportWidth + 1);
+    expect(after.rahkshiLeft).toBeGreaterThanOrEqual(SIDE_INSET_PX - 1);
+    expect(after.rahkshiRight).toBeLessThanOrEqual(after.viewportWidth + 1);
   });
 
   test('keeps character detail tabs scrollable and clear of the trailing rail', async ({
@@ -204,7 +218,8 @@ test.describe('Character tab row beside the trailing rail', () => {
     });
 
     expect(metrics.overflowX).toBe('auto');
-    expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.railLeft + 1);
+    expect(metrics.tabsRight).toBeGreaterThan(metrics.viewportWidth - SIDE_INSET_PX + 1);
+    expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.viewportWidth + 1);
     expect(metrics.chronicleLeft).toBeLessThan(metrics.viewportWidth);
     expect(metrics.chronicleRight).toBeLessThanOrEqual(metrics.tabsRight + 1);
   });
@@ -254,7 +269,7 @@ test.describe('Character tab row beside the trailing rail', () => {
 
     expect(metrics.overflowX).toBe('auto');
     expect(metrics.tabsLeft).toBeGreaterThanOrEqual(metrics.dossierLeft - 1);
-    expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.railLeft + 1);
+    expect(metrics.tabsRight).toBeGreaterThan(metrics.viewportWidth - SIDE_INSET_PX + 1);
     expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.viewportWidth + 1);
     expect(metrics.chronicleRight).toBeLessThanOrEqual(metrics.tabsRight + 1);
   });
