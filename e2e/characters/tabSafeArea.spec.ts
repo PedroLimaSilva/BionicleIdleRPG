@@ -76,4 +76,97 @@ test.describe('Character tab row on a side status column', () => {
     expect(after.otherLeft).toBeGreaterThanOrEqual(0);
     expect(after.otherRight).toBeLessThanOrEqual(after.viewportWidth + 1);
   });
+
+  test('keeps character detail tabs visible behind the side inset', async ({ page }) => {
+    await setupGameState(page, {
+      ...INITIAL_GAME_STATE,
+      recruitedCharacters: [{ exp: 20000, id: 'Takanuva' }],
+    });
+    await page.setViewportSize(DUO_VIEWPORT);
+    await goto(page, '/characters/Takanuva', {
+      hideCanvasBeforeNav: true,
+      waitUntil: 'domcontentloaded',
+    });
+    await page
+      .locator('.character-detail-tabs .tab-btn')
+      .filter({ hasText: 'chronicle' })
+      .waitFor();
+
+    await page.addStyleTag({
+      content: `:root { --safe-area-inset-right: ${SIDE_INSET_PX}px; }`,
+    });
+
+    const metrics = await page.evaluate(() => {
+      const tabs = document.querySelector('.character-detail-tabs .tabs-container');
+      const chronicle = [...document.querySelectorAll('.character-detail-tabs .tab-btn')].find(
+        (button) => button.textContent === 'chronicle'
+      );
+      if (!tabs || !chronicle) {
+        throw new Error('detail tab row missing');
+      }
+      const tabRect = tabs.getBoundingClientRect();
+      const chronicleRect = chronicle.getBoundingClientRect();
+      return {
+        chronicleLeft: chronicleRect.left,
+        chronicleRight: chronicleRect.right,
+        overflowX: getComputedStyle(tabs).overflowX,
+        tabsRight: tabRect.right,
+        viewportWidth: window.innerWidth,
+      };
+    });
+
+    expect(metrics.overflowX).toBe('auto');
+    expect(metrics.tabsRight).toBeGreaterThan(metrics.viewportWidth - SIDE_INSET_PX + 1);
+    expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    expect(metrics.chronicleLeft).toBeLessThan(metrics.viewportWidth);
+    expect(metrics.chronicleRight).toBeLessThanOrEqual(metrics.tabsRight + 1);
+  });
+
+  test('keeps character detail tabs inside the narrow landscape screen', async ({ page }) => {
+    await setupGameState(page, {
+      ...INITIAL_GAME_STATE,
+      recruitedCharacters: [{ exp: 20000, id: 'Takanuva' }],
+    });
+    await page.setViewportSize({ height: 466, width: 678 });
+    await goto(page, '/characters/Takanuva', {
+      hideCanvasBeforeNav: true,
+      waitUntil: 'domcontentloaded',
+    });
+    await page
+      .locator('.character-detail-tabs .tab-btn')
+      .filter({ hasText: 'chronicle' })
+      .waitFor();
+
+    await page.addStyleTag({
+      content: `:root { --safe-area-inset-right: ${SIDE_INSET_PX}px; }`,
+    });
+
+    const metrics = await page.evaluate(() => {
+      const tabs = document.querySelector('.character-detail-tabs .tabs-container');
+      const dossier = document.querySelector('.character-dossier');
+      const chronicle = [...document.querySelectorAll('.character-detail-tabs .tab-btn')].find(
+        (button) => button.textContent === 'chronicle'
+      );
+      if (!tabs || !dossier || !chronicle) {
+        throw new Error('detail tab row missing');
+      }
+      const tabRect = tabs.getBoundingClientRect();
+      const dossierRect = dossier.getBoundingClientRect();
+      const chronicleRect = chronicle.getBoundingClientRect();
+      return {
+        chronicleRight: chronicleRect.right,
+        dossierLeft: dossierRect.left,
+        overflowX: getComputedStyle(tabs).overflowX,
+        tabsLeft: tabRect.left,
+        tabsRight: tabRect.right,
+        viewportWidth: window.innerWidth,
+      };
+    });
+
+    expect(metrics.overflowX).toBe('auto');
+    expect(metrics.tabsLeft).toBeGreaterThanOrEqual(metrics.dossierLeft - 1);
+    expect(metrics.tabsRight).toBeGreaterThan(metrics.viewportWidth - SIDE_INSET_PX + 1);
+    expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    expect(metrics.chronicleRight).toBeLessThanOrEqual(metrics.tabsRight + 1);
+  });
 });
