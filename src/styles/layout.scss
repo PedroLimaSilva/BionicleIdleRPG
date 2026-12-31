@@ -11,7 +11,8 @@
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  /* iPhone Duo parks the status column on a side. Keep pages out of it. */
+  /* iPhone Duo parks the status column on a side. Keep page chrome out of it.
+     Horizontal scroll rows opt back into that column so overflow stays visible. */
   padding-top: var(--safe-area-inset-top);
   padding-left: var(--safe-area-inset-left);
   padding-right: var(--safe-area-inset-right);

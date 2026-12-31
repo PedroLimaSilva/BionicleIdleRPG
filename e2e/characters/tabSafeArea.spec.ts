@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { goto, INITIAL_GAME_STATE, setupGameState } from '../helpers';
 
-const DUO_VIEWPORT = { width: 466, height: 678 };
+const DUO_VIEWPORT = { height: 678, width: 466 };
 const SIDE_INSET_PX = 84;
 
 const INVENTORY_STATE = {
@@ -39,12 +39,12 @@ test.describe('Character tab row on a side status column', () => {
       const tabRect = tabs.getBoundingClientRect();
       const otherRect = other.getBoundingClientRect();
       return {
-        viewportWidth: window.innerWidth,
-        tabsRight: tabRect.right,
+        canScroll: tabs.scrollWidth > tabs.clientWidth + 1,
         otherLeft: otherRect.left,
         otherRight: otherRect.right,
         overflowX: getComputedStyle(tabs).overflowX,
-        canScroll: tabs.scrollWidth > tabs.clientWidth + 1,
+        tabsRight: tabRect.right,
+        viewportWidth: window.innerWidth,
       };
     });
 
