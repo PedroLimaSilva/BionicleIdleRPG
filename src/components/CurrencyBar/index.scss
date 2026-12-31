@@ -1,20 +1,15 @@
 .currency {
   &-bar {
     position: fixed;
-    top: var(--safe-area-inset-top);
-    left: var(--safe-area-inset-left);
-    right: var(--safe-area-inset-right);
+    top: var(--chrome-safe-top);
+    left: var(--chrome-leading-pad);
+    right: var(--chrome-trailing-pad);
     z-index: 500;
     height: var(--chrome-top-strip-height);
     padding: 0.5rem 1rem;
     display: flex;
     align-items: center;
-    background: linear-gradient(180deg, rgba(26, 26, 30, 0.95) 0%, rgba(20, 20, 25, 0.9) 100%);
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.4),
-      0 0 1px rgba(255, 255, 255, 0.1) inset,
-      0 0 20px var(--color-accent-hover);
-    backdrop-filter: blur(12px);
+    background: rgba(16, 16, 20, 0.96);
     border-bottom: 1px solid var(--color-border-subtle);
     font-size: 0.95rem;
   }
@@ -39,7 +34,6 @@
 
   &-bar--protodermis .currency-fill {
     background: linear-gradient(90deg, #c0c0c0, #e8e8e8, #a8a8a8);
-    box-shadow: 0 0 8px rgba(192, 192, 192, 0.5);
   }
   &-label {
     position: absolute;

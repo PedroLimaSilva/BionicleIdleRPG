@@ -38,13 +38,13 @@
 .character-dex-tabs {
   position: relative;
   /* Bleed into a leading status column. The trailing edge stops before the rail. */
-  margin-left: calc(-2rem - var(--safe-area-inset-left));
-  width: calc(100% + 2rem + var(--safe-area-inset-left));
+  margin-left: calc(-2rem - var(--chrome-leading-pad));
+  width: calc(100% + 2rem + var(--chrome-leading-pad));
 
   .tabs-container {
     margin-top: 0;
-    padding-left: calc(var(--tabs-inline-padding) + var(--safe-area-inset-left));
-    scroll-padding-left: calc(var(--tabs-inline-padding) + var(--safe-area-inset-left));
+    padding-left: calc(var(--tabs-inline-padding) + var(--chrome-leading-pad));
+    scroll-padding-left: calc(var(--tabs-inline-padding) + var(--chrome-leading-pad));
   }
 }
 

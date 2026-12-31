@@ -1,16 +1,13 @@
 :root {
-  --nav-safe-left: var(--safe-area-inset-left);
-  --nav-safe-right: var(--safe-area-inset-right);
   --chrome-rail-gap: 0.75rem;
   --chrome-rail-width: 3.5rem;
-  --chrome-rail-column: calc(var(--chrome-rail-width) + var(--chrome-rail-gap) * 2);
   --chrome-top-strip-height: 3.25rem;
 }
 
 .nav-container {
   position: fixed;
   top: 50%;
-  right: calc(var(--chrome-rail-gap) + var(--nav-safe-right));
+  right: calc((var(--chrome-trailing-pad) - var(--chrome-rail-width)) / 2);
   transform: translateY(-50%);
   z-index: 500;
   transition: transform var(--transition-slow);

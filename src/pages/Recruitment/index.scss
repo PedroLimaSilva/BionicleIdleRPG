@@ -106,8 +106,7 @@
 .recruitment-screen {
   width: 100%;
   box-sizing: border-box;
-  padding-right: var(--chrome-rail-column);
-  padding-bottom: var(--safe-area-inset-bottom);
+  padding-bottom: var(--chrome-safe-bottom);
   background: var(--color-surface-low);
   color: var(--color-text);
 }
@@ -117,8 +116,8 @@
   position: relative;
   width: 100%;
   height: calc(
-    100dvh - var(--safe-area-inset-top) - var(--chrome-top-strip-height, 0px) - var(
-        --safe-area-inset-bottom
+    100dvh - var(--chrome-safe-top) - var(--chrome-top-strip-height, 0px) - var(
+        --chrome-safe-bottom
       ) -
       280px
   );
@@ -237,8 +236,8 @@
     align-items: flex-end;
     justify-content: space-between;
     height: calc(
-      100dvh - var(--safe-area-inset-top) - var(--chrome-top-strip-height, 0px) - var(
-          --safe-area-inset-bottom
+      100dvh - var(--chrome-safe-top) - var(--chrome-top-strip-height, 0px) - var(
+          --chrome-safe-bottom
         )
     );
   }

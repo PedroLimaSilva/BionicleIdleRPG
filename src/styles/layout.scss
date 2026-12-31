@@ -4,6 +4,54 @@
   --safe-area-inset-right: env(safe-area-inset-right, 0px);
   --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-inset-left: env(safe-area-inset-left, 0px);
+  --duo-fallback-top: 0px;
+  --duo-fallback-right: 0px;
+  --duo-fallback-bottom: 0px;
+  --duo-fallback-left: 0px;
+  --chrome-safe-top: max(var(--safe-area-inset-top), var(--duo-fallback-top));
+  --chrome-safe-right: max(var(--safe-area-inset-right), var(--duo-fallback-right));
+  --chrome-safe-bottom: max(var(--safe-area-inset-bottom), var(--duo-fallback-bottom));
+  --chrome-safe-left: max(var(--safe-area-inset-left), var(--duo-fallback-left));
+  --chrome-leading-pad: var(--chrome-safe-left);
+  --chrome-nav-gutter: calc(
+    var(--chrome-rail-gap) + var(--chrome-rail-width) + var(--chrome-rail-gap)
+  );
+  /* Trailing pad is the safe margin and the seat for the nav rail. */
+  --chrome-trailing-pad: max(var(--chrome-nav-gutter), var(--chrome-safe-right));
+}
+
+/*
+  Safari and a Home Screen PWA already shrink the layout viewport, so those
+  widths keep env() at 0 on the sides. A full-window web view keeps the
+  physical size and may report the column, or report 0. These queries fill
+  the measured inset only for the full Duo sizes.
+*/
+@media (width >= 450px) and (width <= 490px) and (height >= 640px) and (height <= 720px) {
+  :root {
+    --duo-fallback-right: 84px;
+    --duo-fallback-bottom: 34px;
+  }
+}
+
+@media (width >= 660px) and (width <= 700px) and (height >= 440px) and (height <= 500px) {
+  :root {
+    --duo-fallback-left: 84px;
+    --duo-fallback-bottom: 34px;
+  }
+}
+
+@media (width >= 930px) and (width <= 980px) and (height >= 640px) and (height <= 700px) {
+  :root {
+    --duo-fallback-right: 84px;
+    --duo-fallback-bottom: 34px;
+  }
+}
+
+@media (width >= 650px) and (width <= 690px) and (height >= 920px) and (height <= 980px) {
+  :root {
+    --duo-fallback-top: 82px;
+    --duo-fallback-bottom: 34px;
+  }
 }
 
 .main-content {
@@ -11,14 +59,12 @@
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  /* iPhone Duo parks the status column on a side. Keep page chrome out of it.
-     Horizontal scroll rows opt back into that column so overflow stays visible. */
-  padding-top: calc(var(--safe-area-inset-top) + var(--chrome-top-strip-height, 0px));
-  padding-left: var(--safe-area-inset-left);
-  padding-right: var(--safe-area-inset-right);
+  padding-top: calc(var(--chrome-safe-top) + var(--chrome-top-strip-height, 0px));
+  padding-left: var(--chrome-leading-pad);
+  padding-right: var(--chrome-trailing-pad);
 
   &.no-top-strip {
-    padding-top: var(--safe-area-inset-top);
+    padding-top: var(--chrome-safe-top);
   }
 
   #canvas-mount {
@@ -91,8 +137,7 @@
 .page-container {
   width: 100%;
   padding: 2rem;
-  padding-right: var(--chrome-rail-column);
-  padding-bottom: calc(2rem + var(--safe-area-inset-bottom));
+  padding-bottom: calc(2rem + var(--chrome-safe-bottom));
   max-width: 1400px;
   margin: 0 auto;
 

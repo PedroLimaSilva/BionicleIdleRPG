@@ -32,8 +32,8 @@
 
 .battle-speed-control {
   position: fixed;
-  top: 0.75rem;
-  right: 0.75rem;
+  top: calc(0.75rem + var(--chrome-safe-top));
+  right: calc(0.75rem + var(--chrome-safe-right));
   z-index: 20;
   display: inline-flex;
   align-items: center;
@@ -225,12 +225,6 @@
   }
 }
 
-.main-content.landscape {
-  .battle {
-    padding-right: var(--chrome-rail-column);
-  }
-}
-
 .battle {
   display: flex;
   flex-direction: column;
@@ -249,6 +243,9 @@
     bottom: 0;
     left: 0;
     padding: 2rem;
+    padding-left: calc(2rem + var(--chrome-leading-pad));
+    padding-right: calc(2rem + var(--chrome-trailing-pad));
+    padding-bottom: calc(2rem + var(--chrome-safe-bottom));
     background-color: var(--color-surface-low);
     border-radius: 0.75rem;
 
