@@ -9,8 +9,17 @@
     padding: 0.5rem 1rem;
     display: flex;
     align-items: center;
-    background: rgba(16, 16, 20, 0.96);
-    border-bottom: 1px solid var(--color-border-subtle);
+    /* Same surface as the page, so the strip does not read as a darker band.
+       Opaque so scrolled content stays hidden under the fixed track. */
+    background:
+      linear-gradient(
+        135deg,
+        var(--color-surface-low) 0%,
+        var(--color-surface-mid) 50%,
+        var(--color-surface-low) 100%
+      ),
+      var(--color-surface-low);
+    background-attachment: fixed;
     font-size: 0.95rem;
   }
   &-progress {

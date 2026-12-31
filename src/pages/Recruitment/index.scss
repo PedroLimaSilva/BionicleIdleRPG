@@ -103,6 +103,16 @@
   }
 }
 
+/* The screen fill stops at the content box. Paint the shell so the nav pad
+   and the strip above it use the same surface. */
+.app-container:has(.recruitment-screen) {
+  background: var(--color-surface-low);
+
+  .currency-bar {
+    background: var(--color-surface-low);
+  }
+}
+
 .recruitment-screen {
   width: 100%;
   box-sizing: border-box;
