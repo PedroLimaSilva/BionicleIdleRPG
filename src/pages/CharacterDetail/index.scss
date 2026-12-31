@@ -328,6 +328,40 @@
   }
 }
 
+/*
+ * Outer Duo landscape is only ~678px wide. The trailing rail, and the
+ * status column when it sits on that edge, leave too little room for a
+ * 23rem dossier. Shrink the dossier and keep the stage readable.
+ */
+@media (orientation: landscape) and (max-width: 820px) {
+  .landscape .page-container.character-detail,
+  .main-content.landscape .page-container.character-detail,
+  .page-container.character-detail {
+    grid-template-columns: minmax(9.5rem, 1fr) minmax(16.75rem, 1.2fr);
+    column-gap: 0.6rem;
+  }
+
+  .landscape .character-stage,
+  .character-stage {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .character-detail-tabs {
+    .tabs-container .tabs-inner {
+      gap: 0.25rem;
+      margin: 0;
+    }
+
+    .tabs-container .tab-btn {
+      padding: 0.4rem 0.35rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+    }
+  }
+}
+
 @keyframes shimmer {
   0% {
     left: -100%;
