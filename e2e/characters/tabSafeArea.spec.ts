@@ -161,12 +161,14 @@ test.describe('Character tab row beside the trailing rail', () => {
     expect(after.otherRight).toBeLessThanOrEqual(after.railLeft + 1);
   });
 
-  test('keeps character detail tabs visible behind the side inset', async ({ page }) => {
+  test('keeps character detail tabs scrollable and clear of the trailing rail', async ({
+    page,
+  }) => {
     await setupGameState(page, {
       ...INITIAL_GAME_STATE,
       recruitedCharacters: [{ exp: 20000, id: 'Takanuva' }],
     });
-    await page.setViewportSize(DUO_VIEWPORT);
+    await page.setViewportSize({ height: 678, width: 466 });
     await goto(page, '/characters/Takanuva', {
       hideCanvasBeforeNav: true,
       waitUntil: 'domcontentloaded',
@@ -182,11 +184,12 @@ test.describe('Character tab row beside the trailing rail', () => {
 
     const metrics = await page.evaluate(() => {
       const tabs = document.querySelector('.character-detail-tabs .tabs-container');
+      const rail = document.querySelector('.nav-bar');
       const chronicle = [...document.querySelectorAll('.character-detail-tabs .tab-btn')].find(
         (button) => button.textContent === 'chronicle'
       );
-      if (!tabs || !chronicle) {
-        throw new Error('detail tab row missing');
+      if (!tabs || !rail || !chronicle) {
+        throw new Error('detail tab row or rail missing');
       }
       const tabRect = tabs.getBoundingClientRect();
       const chronicleRect = chronicle.getBoundingClientRect();
@@ -194,14 +197,14 @@ test.describe('Character tab row beside the trailing rail', () => {
         chronicleLeft: chronicleRect.left,
         chronicleRight: chronicleRect.right,
         overflowX: getComputedStyle(tabs).overflowX,
+        railLeft: rail.getBoundingClientRect().left,
         tabsRight: tabRect.right,
         viewportWidth: window.innerWidth,
       };
     });
 
     expect(metrics.overflowX).toBe('auto');
-    expect(metrics.tabsRight).toBeGreaterThan(metrics.viewportWidth - SIDE_INSET_PX + 1);
-    expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.railLeft + 1);
     expect(metrics.chronicleLeft).toBeLessThan(metrics.viewportWidth);
     expect(metrics.chronicleRight).toBeLessThanOrEqual(metrics.tabsRight + 1);
   });
@@ -228,11 +231,12 @@ test.describe('Character tab row beside the trailing rail', () => {
     const metrics = await page.evaluate(() => {
       const tabs = document.querySelector('.character-detail-tabs .tabs-container');
       const dossier = document.querySelector('.character-dossier');
+      const rail = document.querySelector('.nav-bar');
       const chronicle = [...document.querySelectorAll('.character-detail-tabs .tab-btn')].find(
         (button) => button.textContent === 'chronicle'
       );
-      if (!tabs || !dossier || !chronicle) {
-        throw new Error('detail tab row missing');
+      if (!tabs || !dossier || !rail || !chronicle) {
+        throw new Error('detail tab row or rail missing');
       }
       const tabRect = tabs.getBoundingClientRect();
       const dossierRect = dossier.getBoundingClientRect();
@@ -241,6 +245,7 @@ test.describe('Character tab row beside the trailing rail', () => {
         chronicleRight: chronicleRect.right,
         dossierLeft: dossierRect.left,
         overflowX: getComputedStyle(tabs).overflowX,
+        railLeft: rail.getBoundingClientRect().left,
         tabsLeft: tabRect.left,
         tabsRight: tabRect.right,
         viewportWidth: window.innerWidth,
@@ -249,7 +254,7 @@ test.describe('Character tab row beside the trailing rail', () => {
 
     expect(metrics.overflowX).toBe('auto');
     expect(metrics.tabsLeft).toBeGreaterThanOrEqual(metrics.dossierLeft - 1);
-    expect(metrics.tabsRight).toBeGreaterThan(metrics.viewportWidth - SIDE_INSET_PX + 1);
+    expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.railLeft + 1);
     expect(metrics.tabsRight).toBeLessThanOrEqual(metrics.viewportWidth + 1);
     expect(metrics.chronicleRight).toBeLessThanOrEqual(metrics.tabsRight + 1);
   });
