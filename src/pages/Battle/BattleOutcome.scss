@@ -35,8 +35,8 @@
   flex-direction: column;
   gap: 0.75rem;
   position: fixed;
-  bottom: 180px;
-  max-height: calc(100vh - 10.5rem);
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100vh - 3rem - env(safe-area-inset-bottom, 0px));
   min-height: 0;
   overflow: hidden;
 }

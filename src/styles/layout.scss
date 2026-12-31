@@ -13,9 +13,13 @@
   position: relative;
   /* iPhone Duo parks the status column on a side. Keep page chrome out of it.
      Horizontal scroll rows opt back into that column so overflow stays visible. */
-  padding-top: var(--safe-area-inset-top);
+  padding-top: calc(var(--safe-area-inset-top) + var(--chrome-top-strip-height, 0px));
   padding-left: var(--safe-area-inset-left);
   padding-right: var(--safe-area-inset-right);
+
+  &.no-top-strip {
+    padding-top: var(--safe-area-inset-top);
+  }
 
   #canvas-mount {
     position: absolute;
@@ -82,35 +86,13 @@
       right: 0;
     }
   }
-
-  &.landscape {
-    .page-container {
-      padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
-      padding-right: 180px; //space for .nav-bar; the side inset is on .main-content
-    }
-  }
-}
-
-@media (orientation: landscape) {
-  .main-content .page-container {
-    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
-    padding-right: 180px; //space for .nav-bar; the side inset is on .main-content
-  }
-}
-
-/* Narrow landscape uses the bottom nav, so pages keep the portrait clearance. */
-@media (orientation: landscape) and (max-width: 820px) {
-  .main-content .page-container,
-  .main-content.landscape .page-container {
-    padding-right: 2rem;
-    padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 .page-container {
   width: 100%;
   padding: 2rem;
-  padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); //space for .nav-bar
+  padding-right: var(--chrome-rail-column);
+  padding-bottom: calc(2rem + var(--safe-area-inset-bottom));
   max-width: 1400px;
   margin: 0 auto;
 
