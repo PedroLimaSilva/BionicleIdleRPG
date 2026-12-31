@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react';
 import { isPortraitViewport } from './viewportOrientation';
 
-/**
- * Portrait chrome vs landscape side rail. Narrow landscape counts as portrait
- * so the bottom nav stays and the sheet keeps its width.
- * Prefers `orientation` media queries and also listens for visualViewport /
- * pageshow so foldable unfold/fold updates apply even when `orientationchange`
- * does not fire.
- */
 export function useViewportOrientation(): boolean {
   const [isPortrait, setIsPortrait] = useState(isPortraitViewport);
 
@@ -27,7 +20,6 @@ export function useViewportOrientation(): boolean {
       if (typeof mql.addEventListener === 'function') {
         mql.addEventListener('change', sync);
       } else {
-        // Safari < 14
         mql.addListener(sync);
       }
     }
