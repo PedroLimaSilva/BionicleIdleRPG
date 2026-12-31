@@ -1,7 +1,7 @@
 .pwa-install-trigger {
   position: fixed;
-  top: calc(0.75rem + env(safe-area-inset-top, 0px) + var(--chrome-top-strip-height, 0px));
-  right: calc(var(--chrome-rail-column, 0.75rem) + env(safe-area-inset-right, 0px));
+  top: calc(0.75rem + var(--safe-area-inset-top) + var(--chrome-top-strip-height, 0px));
+  right: calc(var(--chrome-rail-column, 0.75rem) + var(--safe-area-inset-right));
   z-index: 480;
   display: flex;
   align-items: center;

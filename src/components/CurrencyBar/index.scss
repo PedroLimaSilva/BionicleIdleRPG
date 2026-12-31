@@ -1,9 +1,9 @@
 .currency {
   &-bar {
     position: fixed;
-    top: env(safe-area-inset-top, 0px);
-    left: env(safe-area-inset-left, 0px);
-    right: env(safe-area-inset-right, 0px);
+    top: var(--safe-area-inset-top);
+    left: var(--safe-area-inset-left);
+    right: var(--safe-area-inset-right);
     z-index: 500;
     height: var(--chrome-top-strip-height);
     padding: 0.5rem 1rem;

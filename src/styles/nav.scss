@@ -1,6 +1,6 @@
 :root {
-  --nav-safe-left: env(safe-area-inset-left, 0px);
-  --nav-safe-right: env(safe-area-inset-right, 0px);
+  --nav-safe-left: var(--safe-area-inset-left);
+  --nav-safe-right: var(--safe-area-inset-right);
   --chrome-rail-gap: 0.75rem;
   --chrome-rail-width: 3.5rem;
   --chrome-rail-column: calc(var(--chrome-rail-width) + var(--chrome-rail-gap) * 2);

@@ -104,7 +104,10 @@
 }
 
 .recruitment-screen {
-  width: 100vw;
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: var(--chrome-rail-column);
+  padding-bottom: var(--safe-area-inset-bottom);
   background: var(--color-surface-low);
   color: var(--color-text);
 }
@@ -113,7 +116,12 @@
   anchor-name: --canvas-anchor;
   position: relative;
   width: 100%;
-  height: calc(100vh - 200px);
+  height: calc(
+    100dvh - var(--safe-area-inset-top) - var(--chrome-top-strip-height, 0px) - var(
+        --safe-area-inset-bottom
+      ) -
+      280px
+  );
 }
 
 .landscape .recruitment-preview {
@@ -122,7 +130,7 @@
 
 .recruitment-arrow {
   position: absolute;
-  top: 40vh;
+  top: calc(50% - 24px);
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -178,7 +186,12 @@
       0 0 24px var(--theme-element-glow-transparent);
     position: absolute;
     top: 0;
+    left: 0;
+    right: 0;
     margin: 0;
+    max-width: 100%;
+    font-size: clamp(1.35rem, 7vw, 3.2rem);
+    line-height: 1.05;
     transform: translateY(-100%);
     cursor: pointer;
   }
@@ -223,25 +236,41 @@
     flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
-    height: 100vh;
+    height: calc(
+      100dvh - var(--safe-area-inset-top) - var(--chrome-top-strip-height, 0px) - var(
+          --safe-area-inset-bottom
+        )
+    );
   }
   .recruitment-preview {
     height: 100%;
   }
   .requirement-drawer {
-    width: 50vw;
+    width: min(50%, 28rem);
     margin-top: 2rem;
-    margin-right: 175px;
+    margin-right: 0.75rem;
     padding-bottom: 2rem;
 
     .character-name {
-      right: calc(100% + 2rem);
+      right: calc(100% + 0.75rem);
       bottom: 0px;
       transform: none;
       top: auto;
       left: auto;
-      width: 50vw;
+      width: max-content;
+      max-width: min(46vw, 28rem);
       text-align: right;
+    }
+  }
+}
+
+@media (orientation: landscape) and (max-width: 820px) {
+  .landscape .requirement-drawer {
+    width: min(50%, 22rem);
+
+    .character-name {
+      max-width: min(38vw, 13rem);
+      font-size: clamp(1.15rem, 3.2vw, 2.2rem);
     }
   }
 }

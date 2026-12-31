@@ -16,7 +16,7 @@
    * so the name and tabs stay below the top strip.
    */
   --character-stage-max-h: calc(
-    100dvh - env(safe-area-inset-top, 0px) - var(--chrome-top-strip-height, 0px) - 20.5rem
+    100dvh - var(--safe-area-inset-top) - var(--chrome-top-strip-height, 0px) - 20.5rem
   );
   --character-sheet-pad: 0.75rem;
   --character-sheet-pad-inline: var(--character-sheet-pad);
@@ -35,7 +35,7 @@
   padding: var(--character-sheet-pad);
   padding-inline: var(--character-sheet-pad-inline);
   padding-right: var(--chrome-rail-column);
-  padding-bottom: calc(var(--character-sheet-pad) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--character-sheet-pad) + var(--safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -131,11 +131,11 @@
     padding-top: var(--character-sheet-pad-inline);
     --character-name-reserve: calc(clamp(1.35rem, 2.2vw + 0.7rem, 2.15rem) * 1.1);
     --character-stage-portrait-h: calc(
-      100dvh - env(safe-area-inset-top, 0px) - var(--chrome-top-strip-height, 0px) - var(
+      100dvh - var(--safe-area-inset-top) - var(--chrome-top-strip-height, 0px) - var(
           --character-sheet-pad-inline
         ) -
         0.75rem - var(--character-name-reserve) - 0.35rem - 3rem -
-        0.4rem - env(safe-area-inset-bottom, 0px)
+        0.4rem - var(--safe-area-inset-bottom)
     );
   }
 
